@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Stock API - Mokpokpo</title>
+    <link rel="stylesheet" href="css/css_bootstrap/bootstrap.min.css">
+    <style>
+        body { background: #f8f9fa; padding: 20px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .container { max-width: 1200px; }
+        .test-section { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .test-title { font-weight: bold; font-size: 18px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .status-success { background: #d4edda; color: #155724; }
+        .status-error { background: #f8d7da; color: #721c24; }
+        .status-loading { background: #fff3cd; color: #856404; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        .data-table th, .data-table td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .data-table th { background: #f8f9fa; font-weight: bold; }
+        .data-table tr:hover { background: #f8f9fa; }
+        .json-output { background: #272822; color: #f8f8f2; padding: 15px; border-radius: 6px; font-size: 12px; overflow-x: auto; font-family: 'Courier New', monospace; max-height: 400px; overflow-y: auto; margin-top: 10px; }
+        .warning-box { background: #fff3cd; border: 1px solid #ffc107; padding: 15px; border-radius: 6px; margin-bottom: 15px; }
+        .success-box { background: #d4edda; border: 1px solid #28a745; padding: 15px; border-radius: 6px; margin-bottom: 15px; }
+        .error-box { background: #f8d7da; border: 1px solid #dc3545; padding: 15px; border-radius: 6px; margin-bottom: 15px; }
+        .action-btn { margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mb-4">?? Test Stock API - Mokpokpo</h1>
+
+        <!-- API Status -->
+        <div class="test-section">
+            <div class="test-title">
+                <span>État des APIs</span>
+                <span class="status-badge status-loading" id="overallStatus">Tests en cours...</span>
+            </div>
+            <div id="apiStatusContent">
+                <p class="text-muted">Chargement...</p>
+            </div>
+        </div>
+
+        <!-- Products API -->
+        <div class="test-section">
+            <div class="test-title">
+                <span>API Produits</span>
+                <span class="status-badge status-loading" id="productsStatus">Chargement...</span>
+            </div>
+            <p class="text-muted small">Endpoint: <code>https://bd-mokpokokpo.onrender.com/produits/</code></p>
+            <div id="productsContent">
+                <p class="text-muted">Tests en cours...</p>
+            </div>
+        </div>
+
+        <!-- Stocks API -->
+        <div class="test-section">
+            <div class="test-title">
+                <span>API Stocks</span>
+                <span class="status-badge status-loading" id="stocksStatus">Chargement...</span>
+            </div>
+            <p class="text-muted small">Endpoint: <code>https://bd-mokpokokpo.onrender.com/stocks/</code></p>
+            <div id="stocksContent">
+                <p class="text-muted">Tests en cours...</p>
+            </div>
+        </div>
+
+        <!-- Stock Matching -->
+        <div class="test-section">
+            <div class="test-title">
+                <span>Vérification Fusion Stock</span>
+                <span class="status-badge status-loading" id="matchingStatus">Chargement...</span>
+            </div>
+            <div id="matchingContent">
+                <p class="text-muted">Tests en cours...</p>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="test-section">
+            <div class="test-title">
+                <span>?? Recommandations</span>
+            </div>
+            <div id="recommendationsContent">
+                <p class="text-muted">Analysez les résultats ci-dessus pour des recommandations...</p>
+            </div>
+        </div>
+
+        <button class="btn btn-primary action-btn" onclick="runAllTests()">?? Relancer les Tests</button>
+    </div>
+
+    <script>
+        const API_URL = 'https://bd-mokpokokpo.onrender.com';
+
+        async function runAllTests() {
+            document.getElementById('overallStatus').textContent = 'Tests en cours...';
+            document.getElementById('overallStatus').className = 'status-badge status-loading';
+            
+            await testProductsAPI();
+            await testStocksAPI();
+            await testStockMatching();
+            await generateRecommendations();
+            
+            updateOverallStatus();
+        }
+
+        async function testProductsAPI() {
+            const statusEl = document.getElementById('productsStatus');
+            const contentEl = document.getElementById('productsContent');
+            
+            try {
+                const response = await fetch(`${API_URL}/produits/`);
+                const data = await response.json();
+                
+                if (!Array.isArray(data)) {
+                    throw new Error('Response is not an array');
+                }
+
+                statusEl.textContent = `? OK (${data.length} produits)`;
+                statusEl.className = 'status-badge status-success';
+
+                const sample = data[0];
+                let html = `
+                    <div class="success-box">
+                        ? API accessible avec <strong>${data.length}</strong> produits
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Champ</th>
+                                <th>Valeur (1er produit)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>id_produit</strong></td><td><code>${sample.id_produit ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>id</strong></td><td><code>${sample.id ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>nom_produit</strong></td><td><code>${sample.nom_produit ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>quantite_stock</strong></td><td><code>${sample.quantite_stock ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>quantite_disponible</strong></td><td><code>${sample.quantite_disponible ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>stock</strong></td><td><code>${sample.stock ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>quantite</strong></td><td><code>${sample.quantite ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>prix_unitaire</strong></td><td><code>${sample.prix_unitaire ?? 'N/A'}</code></td></tr>
+                        </tbody>
+                    </table>
+                    <details style="margin-top: 15px;">
+                        <summary style="cursor: pointer; font-weight: bold;">Voir JSON complet</summary>
+                        <div class="json-output">${JSON.stringify(sample, null, 2)}</div>
+                    </details>
+                `;
+                
+                contentEl.innerHTML = html;
+            } catch (error) {
+                statusEl.textContent = '? Erreur';
+                statusEl.className = 'status-badge status-error';
+                contentEl.innerHTML = `
+                    <div class="error-box">
+                        ? Erreur de connexion : <strong>${error.message}</strong>
+                    </div>
+                    <p class="text-muted">Vérifiez que l'API est accessible à <code>${API_URL}/produits/</code></p>
+                `;
+            }
+        }
+
+        async function testStocksAPI() {
+            const statusEl = document.getElementById('stocksStatus');
+            const contentEl = document.getElementById('stocksContent');
+            
+            try {
+                const response = await fetch(`${API_URL}/stocks/`);
+                const data = await response.json();
+                
+                if (!Array.isArray(data)) {
+                    throw new Error('Response is not an array');
+                }
+
+                statusEl.textContent = `? OK (${data.length} stocks)`;
+                statusEl.className = 'status-badge status-success';
+
+                const sample = data[0];
+                let html = `
+                    <div class="success-box">
+                        ? API accessible avec <strong>${data.length}</strong> enregistrements de stock
+                    </div>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Champ</th>
+                                <th>Valeur (1er enregistrement)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>id_produit</strong></td><td><code>${sample.id_produit ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>produit_id</strong></td><td><code>${sample.produit_id ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>id</strong></td><td><code>${sample.id ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>quantite_disponible</strong></td><td><code>${sample.quantite_disponible ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>quantite_stock</strong></td><td><code>${sample.quantite_stock ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>stock</strong></td><td><code>${sample.stock ?? 'N/A'}</code></td></tr>
+                            <tr><td><strong>quantite</strong></td><td><code>${sample.quantite ?? 'N/A'}</code></td></tr>
+                        </tbody>
+                    </table>
+                    <details style="margin-top: 15px;">
+                        <summary style="cursor: pointer; font-weight: bold;">Voir JSON complet</summary>
+                        <div class="json-output">${JSON.stringify(sample, null, 2)}</div>
+                    </details>
+                `;
+                
+                contentEl.innerHTML = html;
+            } catch (error) {
+                statusEl.textContent = '? Erreur';
+                statusEl.className = 'status-badge status-error';
+                contentEl.innerHTML = `
+                    <div class="error-box">
+                        ? Erreur de connexion : <strong>${error.message}</strong>
+                    </div>
+                    <p class="text-muted">Vérifiez que l'API est accessible à <code>${API_URL}/stocks/</code></p>
+                `;
+            }
+        }
+
+        async function testStockMatching() {
+            const statusEl = document.getElementById('matchingStatus');
+            const contentEl = document.getElementById('matchingContent');
+            
+            try {
+                const productsResponse = await fetch(`${API_URL}/produits/`);
+                const products = await productsResponse.json();
+
+                const stocksResponse = await fetch(`${API_URL}/stocks/`);
+                const stocks = await stocksResponse.json();
+
+                // Test matching
+                let matched = 0;
+                let unmatched = 0;
+                const issues = [];
+
+                products.slice(0, 5).forEach(product => {
+                    const productId = product.id_produit || product.id;
+                    const stockInfo = stocks.find(s => {
+                        const stockId = s.id_produit || s.produit_id || s.id;
+                        return stockId && productId && (stockId === productId || Number(stockId) === Number(productId));
+                    });
+
+                    if (stockInfo) {
+                        matched++;
+                    } else {
+                        unmatched++;
+                        issues.push(`Produit ID ${productId} (${product.nom_produit}) - Aucun stock trouvé`);
+                    }
+                });
+
+                statusEl.textContent = `${matched > 0 ? '?' : '?'} ${matched}/${matched + unmatched} appairés`;
+                statusEl.className = `status-badge ${matched > 0 ? 'status-success' : 'status-error'}`;
+
+                let html = `
+                    <div class="${matched > 0 ? 'success-box' : 'warning-box'}">
+                        ${matched > 0 ? '?' : '??'} Vérification fusion sur 5 premiers produits : <strong>${matched} appairés</strong>, <strong>${unmatched} non appairés</strong>
+                    </div>
+                `;
+
+                if (issues.length > 0) {
+                    html += '<div class="warning-box"><strong>Problèmes détectés :</strong><ul>';
+                    issues.forEach(issue => {
+                        html += `<li>${issue}</li>`;
+                    });
+                    html += '</ul></div>';
+                }
+
+                html += `
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Produit</th>
+                                <th>ID Produit</th>
+                                <th>Stock Produit</th>
+                                <th>Stock Fusionné</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+
+                products.slice(0, 5).forEach(product => {
+                    const productId = product.id_produit || product.id;
+                    const stockInfo = stocks.find(s => {
+                        const stockId = s.id_produit || s.produit_id || s.id;
+                        return stockId && productId && (stockId === productId || Number(stockId) === Number(productId));
+                    });
+
+                    const productStock = product.quantite_stock ?? product.quantite_disponible ?? product.stock ?? product.quantite ?? 0;
+                    const mergedStock = stockInfo ? (stockInfo.quantite_disponible ?? stockInfo.quantite_stock ?? stockInfo.stock ?? stockInfo.quantite ?? 0) : 'N/A';
+                    const isMatched = stockInfo ? '? OK' : '? Pas trouvé';
+
+                    html += `
+                        <tr>
+                            <td>${product.nom_produit}</td>
+                            <td><code>${productId}</code></td>
+                            <td>${productStock}</td>
+                            <td>${mergedStock}</td>
+                            <td>${isMatched}</td>
+                        </tr>
+                    `;
+                });
+
+                html += '</tbody></table>';
+                contentEl.innerHTML = html;
+            } catch (error) {
+                statusEl.textContent = '? Erreur';
+                statusEl.className = 'status-badge status-error';
+                contentEl.innerHTML = `
+                    <div class="error-box">
+                        ? Erreur : <strong>${error.message}</strong>
+                    </div>
+                `;
+            }
+        }
+
+        async function generateRecommendations() {
+            const contentEl = document.getElementById('recommendationsContent');
+            
+            let recommendations = [];
+
+            // Check products API
+            try {
+                const productsResponse = await fetch(`${API_URL}/produits/`);
+                const products = await productsResponse.json();
+                
+                const sample = products[0];
+                const hasStockField = sample.quantite_stock !== undefined || 
+                                     sample.quantite_disponible !== undefined ||
+                                     sample.stock !== undefined ||
+                                     sample.quantite !== undefined;
+
+                if (!hasStockField) {
+                    recommendations.push({
+                        severity: 'error',
+                        message: 'Les produits n\'ont aucun champ de stock. Vérifiez l\'API /produits/'
+                    });
+                } else {
+                    recommendations.push({
+                        severity: 'success',
+                        message: 'Les produits contiennent des données de stock ?'
+                    });
+                }
+            } catch (error) {
+                recommendations.push({
+                    severity: 'error',
+                    message: `Impossible de vérifier l'API produits : ${error.message}`
+                });
+            }
+
+            // Check stocks API
+            try {
+                const stocksResponse = await fetch(`${API_URL}/stocks/`);
+                const stocks = await stocksResponse.json();
+                
+                if (stocks.length === 0) {
+                    recommendations.push({
+                        severity: 'error',
+                        message: 'L\'API /stocks/ ne retourne aucun enregistrement'
+                    });
+                } else {
+                    recommendations.push({
+                        severity: 'success',
+                        message: `L'API /stocks/ retourne ${stocks.length} enregistrements ?`
+                    });
+                }
+            } catch (error) {
+                recommendations.push({
+                    severity: 'error',
+                    message: `L'API /stocks/ n'est pas accessible : ${error.message}`
+                });
+            }
+
+            // Generate HTML
+            let html = '';
+            recommendations.forEach(rec => {
+                const boxClass = rec.severity === 'success' ? 'success-box' : 'error-box';
+                html += `<div class="${boxClass}">${rec.message}</div>`;
+            });
+
+            contentEl.innerHTML = html || '<div class="success-box">? Tout semble fonctionner correctement</div>';
+        }
+
+        function updateOverallStatus() {
+            const productsStatus = document.getElementById('productsStatus').classList.contains('status-success');
+            const stocksStatus = document.getElementById('stocksStatus').classList.contains('status-success');
+            
+            const overallEl = document.getElementById('overallStatus');
+            if (productsStatus && stocksStatus) {
+                overallEl.textContent = '? OK';
+                overallEl.className = 'status-badge status-success';
+            } else {
+                overallEl.textContent = '? Erreurs détectées';
+                overallEl.className = 'status-badge status-error';
+            }
+        }
+
+        // Run tests on load
+        window.addEventListener('load', runAllTests);
+    </script>
+</body>
+</html>

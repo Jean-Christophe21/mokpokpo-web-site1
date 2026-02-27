@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification Stock - Mokpokpo</title>
+    <link rel="stylesheet" href="css/css_bootstrap/bootstrap.min.css">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 30px 20px; }
+        .container { max-width: 1000px; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); margin-bottom: 20px; }
+        .card-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 15px 15px 0 0; }
+        .success { background: #d4edda; border-left: 5px solid #28a745; padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .error { background: #f8d7da; border-left: 5px solid #dc3545; padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .info { background: #d1ecf1; border-left: 5px solid #17a2b8; padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .table-responsive { border-radius: 10px; overflow: hidden; }
+        .table { margin-bottom: 0; }
+        .table th { background: #f8f9fa; font-weight: 600; border: none; }
+        .badge { padding: 8px 12px; border-radius: 20px; font-weight: 600; }
+        .btn-lg { padding: 12px 30px; border-radius: 8px; }
+        h2 { color: white; margin-bottom: 20px; }
+        .spinner-border { color: white; }
+        code { background: #f5f5f5; padding: 2px 8px; border-radius: 4px; font-family: 'Courier New'; }
+        .product-stock { font-size: 18px; font-weight: bold; }
+        .status-icon { font-size: 24px; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2><i class="fas fa-check-circle"></i> Vérification des Stocks</h2>
+
+        <!-- API Test -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-server"></i> Test de l'API Produits</h5>
+            </div>
+            <div class="card-body">
+                <div id="apiTest">
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Chargement...</span>
+                        </div>
+                        <p class="mt-2">Vérification de l'API...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Display -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-boxes"></i> Produits Disponibles</h5>
+            </div>
+            <div class="card-body">
+                <div id="productsTest">
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Chargement...</span>
+                        </div>
+                        <p class="mt-2">Chargement des produits...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Values -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list"></i> Valeurs de Stock Détectées</h5>
+            </div>
+            <div class="card-body">
+                <div id="stockValues">
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Chargement...</span>
+                        </div>
+                        <p class="mt-2">Analyse en cours...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shopping Cart Test -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-shopping-cart"></i> Test Panier</h5>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-primary btn-lg" onclick="testAddToCart()">
+                    <i class="fas fa-plus"></i> Tester l'ajout au panier
+                </button>
+                <div id="cartTest" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+
+        <!-- Back Button -->
+        <div class="text-center mt-4">
+            <a href="products.html" class="btn btn-light btn-lg">
+                <i class="fas fa-arrow-left"></i> Retour au Catalogue
+            </a>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        async function runTests() {
+            try {
+                await testAPI();
+                await testProducts();
+                await testStockValues();
+            } catch (error) {
+                console.error('Test error:', error);
+            }
+        }
+
+        async function testAPI() {
+            const div = document.getElementById('apiTest');
+            try {
+                const response = await fetch(`${API_URL}/produits/`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    div.innerHTML = `
+                        <div class="success">
+                            <span class="status-icon">?</span>
+                            <strong>API Produits accessible</strong>
+                            <p>Endpoint: <code>${API_URL}/produits/</code></p>
+                            <p>Produits chargés: <strong>${data.length}</strong></p>
+                        </div>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div class="error">
+                            <span class="status-icon">?</span>
+                            <strong>Erreur API</strong>
+                            <p>Status: ${response.status}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                div.innerHTML = `
+                    <div class="error">
+                        <span class="status-icon">?</span>
+                        <strong>Erreur de connexion</strong>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testProducts() {
+            const div = document.getElementById('productsTest');
+            try {
+                const response = await fetch(`${API_URL}/produits/`);
+                const products = await response.json();
+
+                let html = '';
+                
+                if (products.length === 0) {
+                    html = '<div class="error"><strong>Aucun produit trouvé</strong></div>';
+                } else {
+                    html = `
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Produit</th>
+                                        <th>Prix</th>
+                                        <th>Stock</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+
+                    products.slice(0, 10).forEach(product => {
+                        const stock = Number(product.quantite_stock || product.quantite_disponible || product.stock || product.quantite || 0);
+                        const isAvailable = stock > 0;
+                        const statusBadge = isAvailable 
+                            ? `<span class="badge bg-success">? Disponible</span>` 
+                            : `<span class="badge bg-danger">? Rupture</span>`;
+
+                        html += `
+                            <tr>
+                                <td><strong>${product.nom_produit}</strong></td>
+                                <td>${product.prix_unitaire} FCFA</td>
+                                <td class="product-stock">${stock}</td>
+                                <td>${statusBadge}</td>
+                            </tr>
+                        `;
+                    });
+
+                    html += `
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-muted mt-3">Affichage des 10 premiers produits</p>
+                    `;
+                }
+
+                div.innerHTML = html;
+            } catch (error) {
+                div.innerHTML = `<div class="error"><strong>Erreur:</strong> ${error.message}</div>`;
+            }
+        }
+
+        async function testStockValues() {
+            const div = document.getElementById('stockValues');
+            try {
+                const response = await fetch(`${API_URL}/produits/`);
+                const products = await response.json();
+
+                let html = '<div class="info"><strong>Champs de stock trouvés dans les produits:</strong></div>';
+
+                const stockFields = new Set();
+                const stockExamples = {};
+
+                products.forEach(product => {
+                    ['quantite_stock', 'quantite_disponible', 'stock', 'quantite'].forEach(field => {
+                        if (product[field] !== undefined && product[field] !== null) {
+                            stockFields.add(field);
+                            if (!stockExamples[field]) {
+                                stockExamples[field] = `${product.nom_produit}: ${product[field]}`;
+                            }
+                        }
+                    });
+                });
+
+                if (stockFields.size === 0) {
+                    html += '<div class="error"><strong>Aucun champ de stock trouvé!</strong></div>';
+                } else {
+                    stockFields.forEach(field => {
+                        html += `
+                            <div style="margin: 10px 0;">
+                                <span class="badge bg-info">${field}</span>
+                                <span class="text-muted">${stockExamples[field]}</span>
+                            </div>
+                        `;
+                    });
+                }
+
+                div.innerHTML = html;
+            } catch (error) {
+                div.innerHTML = `<div class="error"><strong>Erreur:</strong> ${error.message}</div>`;
+            }
+        }
+
+        function testAddToCart() {
+            const cartTest = document.getElementById('cartTest');
+            const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+            
+            if (cart.length === 0) {
+                cartTest.innerHTML = '<div class="info">Le panier est vide. Ajoutez un produit dans le catalogue pour le tester.</div>';
+            } else {
+                let html = '<div class="success"><strong>Panier contient:</strong><br>';
+                cart.forEach(item => {
+                    html += `- ${item.name} x${item.quantity} = ${item.price * item.quantity} FCFA<br>`;
+                });
+                html += '</div>';
+                cartTest.innerHTML = html;
+            }
+        }
+
+        // Run tests on load
+        window.addEventListener('load', runTests);
+    </script>
+</body>
+</html>

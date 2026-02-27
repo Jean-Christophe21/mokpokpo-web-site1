@@ -10,8 +10,28 @@
     <!-- Additional styles for catalog specific elements not in dashboard.css -->
     <style>
         .catalog-header { background-color: #f8f9fa; border-radius: 1rem; margin-bottom: 2rem; }
-        .product-card { transition: transform 0.2s; }
-        .product-card:hover { transform: translateY(-5px); }
+        .product-card {
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        }
+        .product-card .card-img-top {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+        }
+        .product-card .badge {
+            font-weight: 500;
+        }
+        .product-stock {
+            font-size: 0.85rem;
+        }
+        .btn-group button.active {
+            background-color: #16a34a;
+            border-color: #16a34a;
+            color: white;
+        }
     </style>
 </head>
 <body>
@@ -167,22 +187,6 @@
 
     <script src="js/js_bootstrap/bootstrap.bundle.min.js"></script>
     <script src="js/auth.js"></script>
-    <script src="js/script.js"></script>
-    <!-- Include dashboard.js mainly for user info loading and sidebar logic if needed -->
-    <script src="js/dashboard.js"></script> 
-    <script>
-        // Override dashboard.js init if it conflicts or ensure it works for products page
-        document.addEventListener('DOMContentLoaded', () => {
-            // Mobile toggle
-            const toggle = document.getElementById('sidebarToggle');
-            const sidebar = document.querySelector('.sidebar');
-            if(toggle && sidebar) {
-                toggle.addEventListener('click', () => sidebar.classList.toggle('show'));
-            }
-            
-            // Re-use dashboard user loader but we are on products page
-            // dashboard.js runs on load, so it should populate user info in sidebar/header
-        });
-    </script>
+    <script src="js/products-catalog.js"></script>
 </body>
 </html>
